@@ -83,7 +83,7 @@ cp "$SHARE_DIR/omarchy-colors.el.tpl" "$THEMED_DIR/"
 theme_dir="$HOME/.local/state/omarchy/current/theme"
 [[ -d $theme_dir ]] || theme_dir="$HOME/.config/omarchy/current/theme"
 
-if [[ -r $theme_dir/colors.toml && -w $theme_dir ]] && command -v omarchy-theme-color &>/dev/null &&
+if [[ -r $theme_dir/colors.toml && -r $THEMED_DIR/omarchy-colors.el.tpl && -w $theme_dir ]] && command -v omarchy-theme-color &>/dev/null &&
   colors=$(omarchy-theme-color --file "$theme_dir/colors.toml" --all) && [[ -n $colors ]]; then
   content=$(<"$THEMED_DIR/omarchy-colors.el.tpl")
 
