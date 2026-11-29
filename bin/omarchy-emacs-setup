@@ -86,11 +86,22 @@ theme_dir="$HOME/.local/state/omarchy/current/theme"
 if [[ -r $theme_dir/colors.toml && -w $theme_dir ]] && command -v omarchy-theme-color &>/dev/null &&
   colors=$(omarchy-theme-color --file "$theme_dir/colors.toml" --all) && [[ -n $colors ]]; then
   content=$(<"$THEMED_DIR/omarchy-colors.el.tpl")
-  while IFS=$'\t' read -r key value; do
-    [[ -n $key && -n $value ]] && content=${content//"{{ $key }}"/"$value"}
-  done <<<"$colors"
-  printf '%s\n' "$content" >"$theme_dir/omarchy-colors.el.tmp"
-  mv "$theme_dir/omarchy-colors.el.tmp" "$theme_dir/omarchy-colors.el"
+
+  # Like omarchy-theme-set-templates, leave a file the theme ships alone. A file
+  # rendered from the template starts with the template's first line.
+  shipped=
+  if [[ -f $theme_dir/omarchy-colors.el ]]; then
+    IFS= read -r first_line <"$theme_dir/omarchy-colors.el"
+    [[ $first_line == "${content%%$'\n'*}" ]] || shipped=1
+  fi
+
+  if [[ -z $shipped ]]; then
+    while IFS=$'\t' read -r key value; do
+      [[ -n $key && -n $value ]] && content=${content//"{{ $key }}"/"$value"}
+    done <<<"$colors"
+    printf '%s\n' "$content" >"$theme_dir/omarchy-colors.el.tmp"
+    mv "$theme_dir/omarchy-colors.el.tmp" "$theme_dir/omarchy-colors.el"
+  fi
 
   # The theme name did not change, so a running Emacs will not reload by itself.
   omarchy-restart-emacs
