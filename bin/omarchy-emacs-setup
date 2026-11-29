@@ -99,8 +99,12 @@ if [[ -r $theme_dir/colors.toml && -r $THEMED_DIR/omarchy-colors.el.tpl && -w $t
     while IFS=$'\t' read -r key value; do
       [[ -n $key && -n $value ]] && content=${content//"{{ $key }}"/"$value"}
     done <<<"$colors"
-    printf '%s\n' "$content" >"$theme_dir/omarchy-colors.el.tmp"
-    mv "$theme_dir/omarchy-colors.el.tmp" "$theme_dir/omarchy-colors.el"
+    # A failed write leaves the previous file in place.
+    if printf '%s\n' "$content" >"$theme_dir/omarchy-colors.el.tmp"; then
+      mv "$theme_dir/omarchy-colors.el.tmp" "$theme_dir/omarchy-colors.el"
+    else
+      rm -f "$theme_dir/omarchy-colors.el.tmp"
+    fi
   fi
 
   # The theme name did not change, so a running Emacs will not reload by itself.
